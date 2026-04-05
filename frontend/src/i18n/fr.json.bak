@@ -1,0 +1,14 @@
+{
+  "contacts": "Contacts",
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "email": "Email",
+  "phone": "Téléphone",
+  "status": "Statut",
+  "actions": "Actions",
+  "add": "Ajouter",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "save": "Enregistrer",
+  "cancel": "Annuler"
+}

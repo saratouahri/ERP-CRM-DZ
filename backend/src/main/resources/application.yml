@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/erp_db
+    username: erp_user
+    password: erp_pass
+  jpa:
+    hibernate.ddl-auto: update
+    show-sql: false
+app:
+  jwt:
+    secret: "dGhpcy1pcy1hLXNlY3VyZS1zZWNyZXQta2V5LWZvci1qd3QtdG9rZW4tZ2VuZXJhdGlvbg=="
+    expiration-ms: 86400000
+server:
+  port: 8080
+  servlet.context-path: /api

@@ -1,0 +1,45 @@
+# === BACKEND ===
+backend/target/
+backend/*.log
+backend/.mvn/wrapper/maven-wrapper.properties
+!backend/.mvn/wrapper/maven-wrapper.jar
+backend/mvnw
+backend/mvnw.cmd
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/*.p12
+backend/src/main/resources/*.jks
+
+# === FRONTEND  ===
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/*.log
+frontend/src/env.local
+frontend/src/.env*.local
+
+# === ENV & SECRETS (NE JAMAIS POUSSER ÇA) ===
+*.env
+*.env.local
+*.env.production
+**/.env
+**/secrets/
+**/keys/
+*.pem
+*.key
+*.p12
+*.jks
+
+# === OS & EDITEUR ===
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.log
+.idea/
+.vscode/settings.json
+.vscode/launch.json
+*.code-workspace
+
+# === DOCKER ===
+!docker-compose.yml
+*.dockerignore
