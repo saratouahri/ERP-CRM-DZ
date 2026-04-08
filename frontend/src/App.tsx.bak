@@ -8,6 +8,7 @@ import ContactsPage from './pages/ContactsPage';
 import ContractsPage from './pages/ContractsPage';
 import TicketsPage from './pages/TicketsPage';
 import WorkflowsPage from './pages/WorkflowsPage';
+import MainLayout from './components/MainLayout';
 import LoginPage from './pages/LoginPage';
 
 // Composant de protection de route
@@ -42,14 +43,12 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/contracts" element={<ProtectedRoute><ContractsPage /></ProtectedRoute>} />
-          <Route path="/tickets" element={<ProtectedRoute><TicketsPage /></ProtectedRoute>} />
-          <Route path="/workflows" element={<ProtectedRoute><WorkflowsPage /></ProtectedRoute>} />
-          <Route path="/" element={
-            <ProtectedRoute>
-              <ContactsPage />
-            </ProtectedRoute>
-          } />
+          <Route element={<MainLayout />}>
+            <Route path="/" element={<ContactsPage />} />
+            <Route path="/contracts" element={<ContractsPage />} />
+            <Route path="/tickets" element={<TicketsPage />} />
+            <Route path="/workflows" element={<WorkflowsPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

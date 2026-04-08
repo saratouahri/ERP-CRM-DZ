@@ -8,10 +8,10 @@ import ContactsPage from './pages/ContactsPage';
 import ContractsPage from './pages/ContractsPage';
 import TicketsPage from './pages/TicketsPage';
 import WorkflowsPage from './pages/WorkflowsPage';
-import MainLayout from './components/MainLayout';
+import InvoicesPage from './pages/InvoicesPage';
 import LoginPage from './pages/LoginPage';
+import MainLayout from './components/MainLayout';
 
-// Composant de protection de route
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('token');
   if (!token) return <Navigate to="/login" replace />;
@@ -23,7 +23,6 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Petit délai pour éviter les flashs
     const timer = setTimeout(() => setLoading(false), 300);
     return () => clearTimeout(timer);
   }, []);
@@ -44,10 +43,11 @@ function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<MainLayout />}>
-            <Route path="/" element={<ContactsPage />} />
-            <Route path="/contracts" element={<ContractsPage />} />
-            <Route path="/tickets" element={<TicketsPage />} />
-            <Route path="/workflows" element={<WorkflowsPage />} />
+            <Route path="/" element={<ProtectedRoute><ContactsPage /></ProtectedRoute>} />
+            <Route path="/contracts" element={<ProtectedRoute><ContractsPage /></ProtectedRoute>} />
+            <Route path="/tickets" element={<ProtectedRoute><TicketsPage /></ProtectedRoute>} />
+            <Route path="/workflows" element={<ProtectedRoute><WorkflowsPage /></ProtectedRoute>} />
+            <Route path="/invoices" element={<ProtectedRoute><InvoicesPage /></ProtectedRoute>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
