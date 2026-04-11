@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   UserOutlined, FileTextOutlined, TagOutlined,
-  ProjectOutlined, FileOutlined, LogoutOutlined, GlobalOutlined
+  ProjectOutlined, DashboardOutlined, LogoutOutlined, GlobalOutlined, FileOutlined
 } from '@ant-design/icons';
 import { useState } from 'react';
 
@@ -23,6 +23,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
     { key: '/contracts', icon: <FileTextOutlined />, label: 'Contrats' },
     { key: '/tickets', icon: <TagOutlined />, label: 'Tickets' },
     { key: '/workflows', icon: <ProjectOutlined />, label: 'Workflows' },
+    { key: '/dashboard', icon: <DashboardOutlined />, label: 'Dashboard' },
     { key: '/invoices', icon: <FileOutlined />, label: 'Factures' }
   ];
 

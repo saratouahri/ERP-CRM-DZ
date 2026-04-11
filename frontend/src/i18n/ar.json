@@ -39,5 +39,13 @@
   "draft": "مسودة",
   "active_contract": "نشط",
   "expired": "منتهي",
-  "cancelled": "ملغى"
+  "cancelled": "ملغى",
+  "dashboard": "لوحة القيادة",
+  "total_contacts": "جهات الاتصال",
+  "total_contracts": "العقود",
+  "active_tickets": "التذاكر النشطة",
+  "monthly_revenue": "إيرادات الشهر",
+  "revenue_trend": "تطور الإيرادات",
+  "tickets_distribution": "توزيع التذاكر",
+  "contracts_by_type": "العقود حسب النوع"
 }

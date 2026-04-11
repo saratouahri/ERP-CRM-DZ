@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Table, Button, Modal, Form, Input, Select, DatePicker, Space, message, Tag, Popconfirm, Typography, InputNumber, Divider, Card, Row, Col, Badge } from 'antd';
 import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
+import { downloadFromBackend } from '../utils/pdfUtils';
 import dayjs from 'dayjs';
 import { PlusOutlined, DeleteOutlined, EyeOutlined } from '@ant-design/icons';
 const { Text, Title } = Typography;
@@ -99,7 +100,7 @@ export default function InvoicesPage() {
     { title: t('client') || 'Client', dataIndex: ['contact','email'], render: (v:string) => v ? <Text copyable>{v}</Text> : '-' },
     { title: t('issue_date') || 'Émission', dataIndex: 'issueDate', render: (v:string) => dayjs(v).format('DD/MM/YYYY') },
     { title: t('due_date') || 'Échéance', dataIndex: 'dueDate', render: (v:string) => dayjs(v).format('DD/MM/YYYY') },
-    { title: t('status') || 'Statut', dataIndex: 'status', render: (v:string) => <Badge status={{DRAFT:'default',SENT:'processing',PAID:'success',OVERDUE:'error',CANCELLED:'default'}[v]} text={t(v.toLowerCase()) || v} /> },
+    { title: t('status') || 'Statut', dataIndex: 'status', render: (v:string) => <Badge status={{DRAFT:'default',SENT:'processing',PAID:'success',OVERDUE:'error',CANCELLED:'default'}[v] as any} text={t(v.toLowerCase()) || v} /> },
     { title: t('total') || 'Total', dataIndex: 'total', render: (v:number) => <Text strong>{v?.toLocaleString('fr-DZ')} DZD</Text> },
     { title: t('actions') || 'Actions', width: 180, render: (_:any, r:Invoice) => (
       <Space>

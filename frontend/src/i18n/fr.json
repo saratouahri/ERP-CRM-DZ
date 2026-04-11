@@ -39,5 +39,13 @@
   "draft": "Brouillon",
   "active_contract": "Actif",
   "expired": "Expiré",
-  "cancelled": "Annulé"
+  "cancelled": "Annulé",
+  "dashboard": "Tableau de bord",
+  "total_contacts": "Contacts",
+  "total_contracts": "Contrats",
+  "active_tickets": "Tickets actifs",
+  "monthly_revenue": "CA du mois",
+  "revenue_trend": "Évolution du CA",
+  "tickets_distribution": "Répartition des tickets",
+  "contracts_by_type": "Contrats par type"
 }

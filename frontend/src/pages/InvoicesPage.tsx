@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import api from '../api/axios';
 import { downloadFromBackend } from '../utils/pdfUtils';
 import dayjs from 'dayjs';
-import { PlusOutlined, DeleteOutlined, EyeOutlined } from '@ant-design/icons';
+import { PlusOutlined, DeleteOutlined, FilePdfOutlined } from '@ant-design/icons';
 const { Text, Title } = Typography;
 
 interface Invoice { id: number; invoiceNumber: string; contact?: { id: number; email: string; firstName: string; lastName: string }; issueDate: string; dueDate: string; status: string; subtotal: number; taxAmount: number; total: number; taxRate: string; items: InvoiceItem[] }
@@ -35,7 +35,6 @@ export default function InvoicesPage() {
   };
   useEffect(() => { fetch(); }, []);
 
-  // Évite le warning useForm en initialisant uniquement quand le modal s'ouvre
   useEffect(() => {
     if (modalOpen && formReady) {
       if (editing) {
@@ -55,7 +54,6 @@ export default function InvoicesPage() {
   const openModal = (inv?: Invoice) => {
     setEditing(inv || null);
     setModalOpen(true);
-    // Déclenche l'initialisation au prochain render
     setTimeout(() => setFormReady(true), 50);
   };
 
@@ -100,13 +98,20 @@ export default function InvoicesPage() {
     { title: t('client') || 'Client', dataIndex: ['contact','email'], render: (v:string) => v ? <Text copyable>{v}</Text> : '-' },
     { title: t('issue_date') || 'Émission', dataIndex: 'issueDate', render: (v:string) => dayjs(v).format('DD/MM/YYYY') },
     { title: t('due_date') || 'Échéance', dataIndex: 'dueDate', render: (v:string) => dayjs(v).format('DD/MM/YYYY') },
-    { title: t('status') || 'Statut', dataIndex: 'status', render: (v:string) => <Badge status={{DRAFT:'default',SENT:'processing',PAID:'success',OVERDUE:'error',CANCELLED:'default'}[v] as any} text={t(v.toLowerCase()) || v} /> },
+    { title: t('status') || 'Statut', dataIndex: 'status', render: (v:string) => <Badge status={{DRAFT:'default',SENT:'processing',PAID:'success',OVERDUE:'error',CANCELLED:'default'}[v]} text={t(v.toLowerCase()) || v} /> },
     { title: t('total') || 'Total', dataIndex: 'total', render: (v:number) => <Text strong>{v?.toLocaleString('fr-DZ')} DZD</Text> },
     { title: t('actions') || 'Actions', width: 180, render: (_:any, r:Invoice) => (
       <Space>
-        <Button size="small" icon={<EyeOutlined />} onClick={()=>message.info('PDF: '+r.invoiceNumber)} />
+        <Button 
+          size="small" 
+          icon={<FilePdfOutlined />} 
+          onClick={() => downloadFromBackend(r.id, localStorage.getItem('token')||'')} 
+          title="Télécharger PDF officiel"
+        />
         <Button size="small" onClick={()=>openModal(r)}>{t('edit') || 'Modifier'}</Button>
-        <Popconfirm title={t('confirm_delete') || 'Supprimer ?'} onConfirm={()=>api.delete(`/invoices/${r.id}`).then(fetch)}><Button size="small" danger icon={<DeleteOutlined />} /></Popconfirm>
+        <Popconfirm title={t('confirm_delete') || 'Supprimer ?'} onConfirm={()=>api.delete(`/invoices/${r.id}`).then(fetch)}>
+          <Button size="small" danger icon={<DeleteOutlined />} />
+        </Popconfirm>
       </Space>
     )}
   ];

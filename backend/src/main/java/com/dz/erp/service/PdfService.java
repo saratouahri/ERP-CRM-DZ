@@ -5,12 +5,15 @@ import com.lowagie.text.*;
 import com.lowagie.text.pdf.*;
 import com.lowagie.text.pdf.draw.LineSeparator;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Objects;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PdfService {
@@ -21,48 +24,46 @@ public class PdfService {
     private static final Font TABLE_HEADER = new Font(Font.HELVETICA, 8, Font.BOLD);
     private static final Font TABLE_CELL = new Font(Font.HELVETICA, 8, Font.NORMAL);
 
-    public byte[] generateInvoicePdf(Invoice invoice, List<InvoiceItem> items) throws Exception {
+    public byte[] generateInvoicePdf(Invoice invoice) throws Exception {
+        if (invoice == null) throw new IllegalArgumentException("Facture null");
+        if (invoice.getItems() == null) invoice.setItems(List.of());
+
         Document document = new Document(PageSize.A4, 36, 36, 50, 36);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        PdfWriter.getInstance(document, out);
-
+        PdfWriter writer = PdfWriter.getInstance(document, out);
         document.open();
 
-        // Filigrane "FACTURE"
-        PdfContentByte cb = PdfWriter.getInstance(document, out).getDirectContentUnder();
+        // Filigrane
+        PdfContentByte cb = writer.getDirectContentUnder();
         cb.beginText();
         cb.setFontAndSize(BaseFont.createFont(BaseFont.HELVETICA_BOLD, BaseFont.WINANSI, false), 80);
-        cb.setGrayFill(0.9f); // ← Remplace GrayColor par setGrayFill()
+        cb.setGrayFill(0.9f);
         cb.showTextAligned(Element.ALIGN_CENTER, "FACTURE", 297, 400, 45);
         cb.endText();
 
-        // En-tête entreprise
         addCompanyHeader(document);
 
-        // Infos facture
+        // Infos
         PdfPTable infoTable = new PdfPTable(2);
         infoTable.setWidthPercentage(100);
         infoTable.setSpacingBefore(10);
         infoTable.addCell(createCell("Numéro:", LABEL_FONT, Element.ALIGN_RIGHT));
-        infoTable.addCell(createCell(invoice.getInvoiceNumber(), VALUE_FONT, Element.ALIGN_LEFT));
+        infoTable.addCell(createCell(Objects.toString(invoice.getInvoiceNumber(), "N/A"), VALUE_FONT, Element.ALIGN_LEFT));
         infoTable.addCell(createCell("Date:", LABEL_FONT, Element.ALIGN_RIGHT));
-        infoTable.addCell(createCell(invoice.getIssueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
-                VALUE_FONT, Element.ALIGN_LEFT));
+        infoTable.addCell(createCell(invoice.getIssueDate() != null ? invoice.getIssueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "N/A", VALUE_FONT, Element.ALIGN_LEFT));
         infoTable.addCell(createCell("Échéance:", LABEL_FONT, Element.ALIGN_RIGHT));
-        infoTable.addCell(createCell(invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), VALUE_FONT,
-                Element.ALIGN_LEFT));
+        infoTable.addCell(createCell(invoice.getDueDate() != null ? invoice.getDueDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : "N/A", VALUE_FONT, Element.ALIGN_LEFT));
         document.add(infoTable);
 
         // Client
         document.add(Chunk.NEWLINE);
-        if (invoice.getContact() != null) {
-            document.add(new Paragraph("Client: " + invoice.getContact().getFirstName() + " " +
-                    invoice.getContact().getLastName() + " - " + invoice.getContact().getEmail(), LABEL_FONT));
-        }
+        Contact c = invoice.getContact();
+        String clientInfo = (c != null) ? c.getFirstName() + " " + c.getLastName() + " - " + c.getEmail() : "Client non spécifié";
+        document.add(new Paragraph("Client: " + clientInfo, LABEL_FONT));
 
-        // Tableau lignes
+        // Tableau
         document.add(Chunk.NEWLINE);
-        PdfPTable itemsTable = new PdfPTable(new float[] { 40, 15, 15, 15, 15 });
+        PdfPTable itemsTable = new PdfPTable(new float[]{40, 15, 15, 15, 15});
         itemsTable.setWidthPercentage(100);
         itemsTable.setSpacingBefore(10);
         itemsTable.addCell(createHeaderCell("Désignation"));
@@ -71,11 +72,10 @@ public class PdfService {
         itemsTable.addCell(createHeaderCell("P.U."));
         itemsTable.addCell(createHeaderCell("Total"));
 
-        for (InvoiceItem item : items) {
-            itemsTable.addCell(createCell(item.getDescription(), TABLE_CELL, Element.ALIGN_LEFT));
+        for (InvoiceItem item : invoice.getItems()) {
+            itemsTable.addCell(createCell(Objects.toString(item.getDescription(), "-"), TABLE_CELL, Element.ALIGN_LEFT));
             itemsTable.addCell(createCell(String.valueOf(item.getQuantity()), TABLE_CELL, Element.ALIGN_CENTER));
-            itemsTable.addCell(
-                    createCell(item.getUnit() != null ? item.getUnit() : "unité", TABLE_CELL, Element.ALIGN_CENTER));
+            itemsTable.addCell(createCell(Objects.toString(item.getUnit(), "unité"), TABLE_CELL, Element.ALIGN_CENTER));
             itemsTable.addCell(createCell(formatDZD(item.getUnitPrice()), TABLE_CELL, Element.ALIGN_RIGHT));
             itemsTable.addCell(createCell(formatDZD(item.getTotal()), TABLE_CELL, Element.ALIGN_RIGHT));
         }
@@ -91,18 +91,17 @@ public class PdfService {
         totalsTable.addCell(createCell("TVA:", LABEL_FONT, Element.ALIGN_RIGHT));
         totalsTable.addCell(createCell(formatDZD(invoice.getTaxAmount()), VALUE_FONT, Element.ALIGN_RIGHT));
         totalsTable.addCell(createCell("TOTAL TTC:", new Font(Font.HELVETICA, 10, Font.BOLD), Element.ALIGN_RIGHT));
-        totalsTable.addCell(createCell(formatDZD(invoice.getTotal()), new Font(Font.HELVETICA, 10, Font.BOLD),
-                Element.ALIGN_RIGHT));
+        totalsTable.addCell(createCell(formatDZD(invoice.getTotal()), new Font(Font.HELVETICA, 10, Font.BOLD), Element.ALIGN_RIGHT));
         document.add(totalsTable);
 
         // Footer
         document.add(Chunk.NEWLINE);
-        Paragraph footer = new Paragraph("Document généré électroniquement - Sans signature manuscrite",
-                new Font(Font.HELVETICA, 7, Font.ITALIC));
+        Paragraph footer = new Paragraph("Document généré électroniquement - Sans signature manuscrite", new Font(Font.HELVETICA, 7, Font.ITALIC));
         footer.setAlignment(Element.ALIGN_CENTER);
         document.add(footer);
 
         document.close();
+        log.info("✅ PDF généré : {}", invoice.getInvoiceNumber());
         return out.toByteArray();
     }
 
@@ -119,15 +118,12 @@ public class PdfService {
         PdfPCell legalCell = new PdfPCell();
         legalCell.setBorder(Rectangle.NO_BORDER);
         legalCell.setHorizontalAlignment(Element.ALIGN_RIGHT);
-        legalCell.addElement(new Paragraph(
-                "NIF: 000000000000000\nRC: 16/00-0000000\nAIS: 000000000000\nNIS: 000000000000000", LABEL_FONT));
+        legalCell.addElement(new Paragraph("NIF: 000000000000000\nRC: 16/00-0000000\nAIS: 000000000000\nNIS: 000000000000000", LABEL_FONT));
         header.addCell(legalCell);
 
         doc.add(header);
-        LineSeparator lineSeparator = new LineSeparator(1, 100, new java.awt.Color(0, 0, 0), Element.ALIGN_CENTER, 0);
-        Paragraph separatorParagraph = new Paragraph();
-        separatorParagraph.add(lineSeparator);
-        doc.add(separatorParagraph);
+        LineSeparator line = new LineSeparator(1, 100, null, Element.ALIGN_CENTER, 0);
+        doc.add(line);
     }
 
     private PdfPCell createCell(String text, Font font, int align) {
@@ -141,13 +137,14 @@ public class PdfService {
 
     private PdfPCell createHeaderCell(String text) {
         PdfPCell cell = createCell(text, TABLE_HEADER, Element.ALIGN_CENTER);
-        cell.setGrayFill(0.9f); // ← Remplace setBackgroundColor
+        cell.setGrayFill(0.9f);
         cell.setBorder(Rectangle.BOX);
         cell.setPadding(4);
         return cell;
     }
 
     private String formatDZD(BigDecimal amount) {
+        if (amount == null) return "0 DA";
         return String.format("%,d DA", amount.setScale(0, BigDecimal.ROUND_HALF_UP).longValue());
     }
 }

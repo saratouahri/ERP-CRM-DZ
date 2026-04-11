@@ -9,6 +9,7 @@ import ContractsPage from './pages/ContractsPage';
 import TicketsPage from './pages/TicketsPage';
 import WorkflowsPage from './pages/WorkflowsPage';
 import InvoicesPage from './pages/InvoicesPage';
+import DashboardPage from "./pages/DashboardPage";
 import LoginPage from './pages/LoginPage';
 import MainLayout from './components/MainLayout';
 
@@ -48,6 +49,7 @@ function App() {
             <Route path="/tickets" element={<ProtectedRoute><TicketsPage /></ProtectedRoute>} />
             <Route path="/workflows" element={<ProtectedRoute><WorkflowsPage /></ProtectedRoute>} />
             <Route path="/invoices" element={<ProtectedRoute><InvoicesPage /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
